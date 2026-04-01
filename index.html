@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>연애스타일 테스트</title>
+<style>
+body { font-family: Arial, sans-serif; background:#f5f7fb; text-align:center; }
+.container { max-width:500px; margin:50px auto; background:white; padding:30px; border-radius:15px; box-shadow:0 10px 25px rgba(0,0,0,0.1); }
+h1 { margin-bottom:20px; }
+.question { font-size:18px; margin-bottom:20px; }
+button { display:block; width:100%; margin:10px 0; padding:12px; border:none; border-radius:10px; background:#4e73df; color:white; font-size:16px; cursor:pointer; }
+button:hover { background:#2e59d9; }
+.result { font-size:18px; }
+.restart { background:#1cc88a; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>💖 연애 스타일 테스트</h1>
+<div id="quiz"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "데이트에서 더 중요한 것은?",
+    a: [
+      { text: "즐거움과 재미", type: "fun" },
+      { text: "안정감과 편안함", type: "stable" }
+    ]
+  },
+  {
+    q: "연인과 갈등이 생기면?",
+    a: [
+      { text: "대화로 바로 해결", type: "stable" },
+      { text: "시간을 두고 생각", type: "calm" }
+    ]
+  },
+  {
+    q: "연애에서 나는?",
+    a: [
+      { text: "표현을 많이 한다", type: "express" },
+      { text: "행동으로 보여준다", type: "calm" }
+    ]
+  },
+  {
+    q: "이상적인 데이트는?",
+    a: [
+      { text: "새로운 경험", type: "fun" },
+      { text: "익숙한 곳", type: "stable" }
+    ]
+  },
+  {
+    q: "연애에서 가장 중요한 건?",
+    a: [
+      { text: "설렘", type: "fun" },
+      { text: "신뢰", type: "stable" }
+    ]
+  }
+];
+
+let current = 0;
+let score = { fun:0, stable:0, calm:0, express:0 };
+
+const quiz = document.getElementById("quiz");
+
+function showQuestion() {
+  if(current >= questions.length) return showResult();
+
+  const q = questions[current];
+  quiz.innerHTML = `<div class='question'>${q.q}</div>`;
+
+  q.a.forEach(answer => {
+    const btn = document.createElement("button");
+    btn.textContent = answer.text;
+    btn.onclick = () => {
+      score[answer.type]++;
+      current++;
+      showQuestion();
+    };
+    quiz.appendChild(btn);
+  });
+}
+
+function showResult() {
+  let type = Object.keys(score).reduce((a,b)=> score[a]>score[b]?a:b);
+
+  let resultText = "";
+  let matchText = "";
+
+  if(type === "fun") {
+    resultText = "🎉 당신은 '자유로운 연애형'! 즐거움과 설렘을 중요하게 생각합니다.";
+    matchText = "👉 궁합: 당신을 안정적으로 잡아주는 '안정형'";
+  }
+  else if(type === "stable") {
+    resultText = "🛡️ 당신은 '안정 추구형'! 신뢰와 편안함을 중요시합니다.";
+    matchText = "👉 궁합: 당신을 설레게 하는 '자유형'";
+  }
+  else if(type === "calm") {
+    resultText = "🌿 당신은 '차분한 배려형'! 깊은 이해를 중요하게 생각합니다.";
+    matchText = "👉 궁합: 감정을 잘 표현하는 '표현형'";
+  }
+  else {
+    resultText = "💌 당신은 '표현형'! 감정을 솔직하게 표현합니다.";
+    matchText = "👉 궁합: 차분하게 받아주는 '배려형'";
+  }
+
+  quiz.innerHTML = `
+    <div class='result'>
+      <p>${resultText}</p>
+      <p>${matchText}</p>
+      <button class='restart' onclick='restart()'>다시하기</button>
+    </div>
+  `;
+}
+
+function restart() {
+  current = 0;
+  score = { fun:0, stable:0, calm:0, express:0 };
+  showQuestion();
+}
+
+showQuestion();
+</script>
+</body>
+</html>
